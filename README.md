@@ -6,10 +6,6 @@ This is a small single-agent demo for the CloudBees Agentic Software Engineer as
 
 The key agentic behavior is runtime tool choice. The code does not route questions with hardcoded `if/else` branches; the model chooses a tool based on the question and the tool results it observes.
 
-## Why this scenario
-
-Incident triage is small enough to explain in an interview but still requires judgment. A question like "Are customers reporting checkout failures?" should go to tickets, while "What changed recently?" should go to deployments, and "How do we triage this?" should go to the runbook. The controlled failure mode is ticket search becoming unavailable; the agent must observe the failure, use another source if useful, and avoid pretending ticket data was available.
-
 ## Stack and framework choice
 
 - Python
