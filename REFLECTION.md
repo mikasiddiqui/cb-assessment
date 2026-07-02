@@ -1,0 +1,9 @@
+# Reflection
+
+This demo is an agent that helps users triage incident questions. It routes questions to the right tool: tickets for customer reports, incidents for active symptoms, deployments for recent changes, and the runbook for triage steps. I kept the scope intentionally small because the assessment is about a real model decision, not a large production system.
+
+The agent harness was initially shaped by markdown notes extracted from the assessment instructions. I used those notes to understand the rubric, then narrowed the implementation with Codex: one agent, Python, LangChain, OpenAI, Postgres, and LangSmith. I chose LangChain because it made tool exposure simple and kept the model-driven routing visible. I chose Postgres so the tools would query real persisted data instead of only returning hardcoded strings. LangSmith is available for tracing because it fits LangChain directly.
+
+Codex was most useful for scaffolding the schema, tool layer, eval harness, and README structure. I still had to audit the design carefully. One concrete issue was the first Postgres setup: port `5432` was already used by another local container, so the app connected to the wrong database and failed authentication. We fixed that by moving this project to port `55432`. Another issue was eval strictness: the LLM judge initially marked source-choice explanations as unsupported until we included tool-call context and source policy.
+
+Traceability is handled in two ways: the CLI prints tool calls/results for a human-readable run log, and LangSmith can capture model/tool traces when enabled. The eval plan uses deterministic checks for routing, fallback behavior, and step bounds, with an optional LLM judge only for groundedness. I would expand this by adding more seed cases, running each case multiple times, and tracking pass rates in CI before changing prompts or models.

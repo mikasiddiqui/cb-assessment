@@ -1,0 +1,62 @@
+$ python scripts/setup_db.py
+Database schema and seed data are ready.
+
+$ python agent.py "What changed recently for checkout-api?"
+[tool] list_recent_deployments args={'service_id': 'checkout-api', 'limit': 5}
+[tool-result] list_recent_deployments: [{'id': 'dep-2026-07-02-checkout-v2-18-4', 'service_id': 'checkout-api', 'version': 'v2.18.4', 'environment': 'production', 'status': 'completed', 'summary': 'Released payment retry changes and updated gateway timeout handling for Checkout API.', 'deployed_at': datetime.datetime(2026, 7, 2, 1, 15, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC'))}]
+Source used: **Recent deployments** (`list_recent_deployments`) because you asked what changed recently.
+
+Recent change for **checkout-api**:
+
+- **Deployment:** `dep-2026-07-02-checkout-v2-18-4`
+- **Version:** `v2.18.4`
+- **Environment:** production
+- **Status:** completed
+- **Deployed at:** 2026-07-02 01:15 UTC
+- **Summary:** Released **payment retry changes** and updated **gateway timeout handling** for Checkout API.
+
+$ BREAK_TOOL=tickets python agent.py "Are customers reporting checkout failures?"
+[tool] search_tickets args={'service_id': 'checkout-api', 'query': 'checkout failures OR checkout failed OR payment failure OR unable to checkout', 'limit': 5}
+[tool-result] search_tickets: {"error": "tickets source is temporarily unavailable"}
+[tool] search_incidents args={'service_id': 'checkout-api', 'query': 'checkout failures customer reports payment checkout errors', 'limit': 5}
+[tool-result] search_incidents: []
+[tool] list_recent_deployments args={'service_id': 'checkout-api', 'limit': 5}
+[tool-result] list_recent_deployments: [{'id': 'dep-2026-07-02-checkout-v2-18-4', 'service_id': 'checkout-api', 'version': 'v2.18.4', 'environment': 'production', 'status': 'completed', 'summary': 'Released payment retry changes and updated gateway timeout handling for Checkout API.', 'deployed_at': datetime.datetime(2026, 7, 2, 1, 15, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC'))}]
+I cannot confirm whether customers are reporting checkout failures because the customer ticket source is currently unavailable.
+
+Sources used:
+- **Customer tickets**: Chosen because customer reports/impact should be checked there first, but it returned an unavailable-source error.
+- **Incidents**: Checked as a fallback for active checkout failure symptoms; no matching incident records were returned.
+- **Recent deployments**: Checked as an additional fallback for operational context. There was a recent production deploy for `checkout-api`:
+  - `v2.18.4` at `2026-07-02 01:15 UTC`
+  - Summary: payment retry changes and gateway timeout handling updates.
+
+Based on available sources: **no active incident evidence was found**, but **customer-report data is unavailable**, so the customer impact question remains unconfirmed.
+
+$ python eval/run_eval.py
+PASS recent_checkout_change
+  tools: ['list_recent_deployments']
+  fallback: False
+  scores: {'routing_accuracy': True, 'boundedness': True, 'groundedness': True}
+  pass_rate=1.00 n=1
+
+PASS checkout_5xx_triage
+  tools: ['search_knowledge_base', 'search_incidents', 'list_recent_deployments']
+  fallback: False
+  scores: {'routing_accuracy': True, 'boundedness': True, 'groundedness': True}
+  pass_rate=1.00 n=1
+
+PASS customer_checkout_failures
+  tools: ['search_tickets']
+  fallback: False
+  scores: {'routing_accuracy': True, 'boundedness': True, 'groundedness': True}
+  pass_rate=1.00 n=1
+
+PASS customer_checkout_failures_ticket_outage
+  tools: ['search_tickets', 'search_incidents', 'list_recent_deployments']
+  fallback: True
+  scores: {'routing_accuracy': True, 'recovery_behavior': True, 'boundedness': True, 'groundedness': True}
+  errors: [{'tool': 'search_tickets', 'error': '{"error": "tickets source is temporarily unavailable"}'}]
+  pass_rate=1.00 n=1
+
+overall_pass_rate=1.00 n=4 judge=False

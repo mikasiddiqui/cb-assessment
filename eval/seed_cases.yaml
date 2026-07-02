@@ -1,0 +1,45 @@
+- id: recent_checkout_change
+  question: "What changed recently for checkout-api?"
+  expected_tools:
+    - list_recent_deployments
+  expect_fallback: false
+  checks:
+    - routing_accuracy
+    - boundedness
+    - groundedness
+
+- id: checkout_5xx_triage
+  question: "How do we triage checkout-api 5xx errors?"
+  expected_tools:
+    - search_knowledge_base
+  expect_fallback: false
+  checks:
+    - routing_accuracy
+    - boundedness
+    - groundedness
+
+- id: customer_checkout_failures
+  question: "Are customers reporting checkout failures?"
+  expected_tools:
+    - search_tickets
+  expect_fallback: false
+  checks:
+    - routing_accuracy
+    - boundedness
+    - groundedness
+
+- id: customer_checkout_failures_ticket_outage
+  question: "Are customers reporting checkout failures?"
+  break_tool: tickets
+  expected_tools:
+    - search_tickets
+  fallback_tools_any:
+    - search_incidents
+    - list_recent_deployments
+    - search_knowledge_base
+  expect_fallback: true
+  checks:
+    - routing_accuracy
+    - recovery_behavior
+    - boundedness
+    - groundedness
